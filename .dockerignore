@@ -1,0 +1,12 @@
+# Only send the files used by Containerfile to the build context.
+*
+!Containerfile
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!scim2_server/
+!scim2_server/**
+**/__pycache__
+**/*.pyc
+**/.DS_Store

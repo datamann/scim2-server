@@ -1,0 +1,28 @@
+services:
+  scim2-server:
+    build:
+      context: .
+      dockerfile: Containerfile
+    restart: unless-stopped
+    command:
+      - --port
+      - "8080"
+      - --reverse-proxy
+      - --bearer-token
+      - "${SCIM_BEARER_TOKEN:?Set SCIM_BEARER_TOKEN in Dokploy Environment or .env}"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    # Dokploy routes HTTPS traffic to this internal port through its Domains UI.
+    expose:
+      - "8080"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/v2/ServiceProviderConfig', timeout=3).close()"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    stop_grace_period: 30s
